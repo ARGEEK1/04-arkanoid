@@ -1,6 +1,6 @@
 # SPEC 01 — MVP jugable del Arkanoid
 
-> **Status:** Draft
+> **Status:** Approved
 > **Depends on:** Ninguna
 > **Date:** 2026-12-05
 > **Objective:** Un Arkanoid jugable en el navegador con ratón, 3 niveles fijos, 3 vidas, puntuación, en HTML, CSS y JavaScript puro sin dependencias.
