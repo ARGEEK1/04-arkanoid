@@ -6,11 +6,53 @@ const ctx = canvas.getContext('2d');
 const MAX_ANGLE = 60 * Math.PI / 180;  // máximo desvío respecto a la vertical
 
 const state = {
+  level: 1,             // 1..3
+  score: 0,
   ballLaunched: false,  // false = bola pegada a la pala
 };
 
 const paddle = { x: 260, y: 450, w: 120, h: 14 };  // x = borde izquierdo
 const ball   = { x: 0, y: 0, r: 8, vx: 0, vy: 0, speed: 320 };
+
+// Puntos por color
+const POINTS = { red: 70, yellow: 60, cyan: 50, magenta: 40, hotpink: 30, green: 20 };
+
+const BLOCK = { w: 64, h: 24, offsetY: 60 };
+
+// Matriz por nivel: 10 columnas; cada celda es una clave de color o null
+const LEVELS = [
+  // Nivel 1
+  [
+    ['red',     'red',     'red',     'red',     'red',     'red',     'red',     'red',     'red',     'red'],
+    ['yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow'],
+    ['cyan',    'cyan',    'cyan',    'cyan',    'cyan',    'cyan',    'cyan',    'cyan',    'cyan',    'cyan'],
+    ['magenta', 'magenta', 'magenta', 'magenta', 'magenta', 'magenta', 'magenta', 'magenta', 'magenta', 'magenta'],
+    ['hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink'],
+    ['green',   'green',   'green',   'green',   'green',   'green',   'green',   'green',   'green',   'green'],
+  ],
+];
+
+// Un bloque: { x, y, w, h, color, points, alive }
+let blocks = [];
+
+// Crea los bloques del nivel indicado (1..3) a partir de su matriz
+function loadLevel(level) {
+  blocks = [];
+  LEVELS[level - 1].forEach((row, r) => {
+    row.forEach((color, c) => {
+      if (!color) return;
+      blocks.push({
+        x: c * BLOCK.w,
+        y: BLOCK.offsetY + r * BLOCK.h,
+        w: BLOCK.w,
+        h: BLOCK.h,
+        color,
+        points: POINTS[color],
+        alive: true,
+      });
+    });
+  });
+}
 
 // Deja la bola centrada sobre la pala, sin lanzar
 function resetBall() {
@@ -22,6 +64,7 @@ function resetBall() {
 }
 
 resetBall();
+loadLevel(state.level);
 
 let lastTime = 0;
 
@@ -80,6 +123,29 @@ function update(dt) {
     ball.y = paddle.y - ball.r;
   }
 
+  // Bloques: se elimina el primero golpeado y se invierte vx o vy
+  // según el eje de menor penetración
+  for (const b of blocks) {
+    if (!b.alive) continue;
+    const nearX = Math.max(b.x, Math.min(ball.x, b.x + b.w));
+    const nearY = Math.max(b.y, Math.min(ball.y, b.y + b.h));
+    const dx = ball.x - nearX;
+    const dy = ball.y - nearY;
+    if (dx * dx + dy * dy >= ball.r * ball.r) continue;
+
+    b.alive = false;
+    state.score += b.points;
+
+    const overlapX = Math.min(ball.x + ball.r - b.x, b.x + b.w - (ball.x - ball.r));
+    const overlapY = Math.min(ball.y + ball.r - b.y, b.y + b.h - (ball.y - ball.r));
+    if (overlapX < overlapY) {
+      ball.vx = ball.x < b.x + b.w / 2 ? -Math.abs(ball.vx) : Math.abs(ball.vx);
+    } else {
+      ball.vy = ball.y < b.y + b.h / 2 ? -Math.abs(ball.vy) : Math.abs(ball.vy);
+    }
+    break;
+  }
+
   // Provisional hasta el Paso 5 (vidas): si cae por abajo, vuelve a la pala
   if (ball.y - ball.r > CANVAS.h) {
     resetBall();
@@ -89,6 +155,10 @@ function update(dt) {
 function draw() {
   ctx.fillStyle = '#1a1a2e';
   ctx.fillRect(0, 0, CANVAS.w, CANVAS.h);
+
+  for (const b of blocks) {
+    if (b.alive) drawSprite(ctx, 'block_' + b.color, b.x, b.y, b.w, b.h);
+  }
 
   drawSprite(ctx, 'paddle', paddle.x, paddle.y, paddle.w, paddle.h);
   drawSprite(ctx, 'ball', ball.x - ball.r, ball.y - ball.r, ball.r * 2, ball.r * 2);
