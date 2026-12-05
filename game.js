@@ -19,6 +19,9 @@ const ball   = { x: 0, y: 0, r: 8, vx: 0, vy: 0, speed: 320 };
 // Puntos por color
 const POINTS = { red: 70, yellow: 60, cyan: 50, magenta: 40, hotpink: 30, green: 20 };
 
+const BASE_SPEED = 320;
+const SPEED_PER_LEVEL = 1.1;  // +10 % de velocidad por nivel
+
 const BLOCK = { w: 64, h: 24, offsetY: 60 };
 
 // Matriz por nivel: 10 columnas; cada celda es una clave de color o null
@@ -31,6 +34,25 @@ const LEVELS = [
     ['magenta', 'magenta', 'magenta', 'magenta', 'magenta', 'magenta', 'magenta', 'magenta', 'magenta', 'magenta'],
     ['hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink'],
     ['green',   'green',   'green',   'green',   'green',   'green',   'green',   'green',   'green',   'green'],
+  ],
+  // Nivel 2
+  [
+    ['red',     null,      'red',     null,      'red',     'red',     null,      'red',     null,      'red'],
+    ['yellow',  'yellow',  null,      'yellow',  'yellow',  'yellow',  'yellow',  null,      'yellow',  'yellow'],
+    ['cyan',    'cyan',    'cyan',    null,      'cyan',    'cyan',    null,      'cyan',    'cyan',    'cyan'],
+    ['magenta', 'magenta', null,      'magenta', 'magenta', 'magenta', 'magenta', null,      'magenta', 'magenta'],
+    ['hotpink', null,      'hotpink', null,      'hotpink', 'hotpink', null,      'hotpink', null,      'hotpink'],
+    ['green',   'green',   'green',   'green',   null,      null,      'green',   'green',   'green',   'green'],
+  ],
+  // Nivel 3
+  [
+    [null,      null,      'red',     'red',     'red',     'red',     'red',     'red',     null,      null],
+    [null,      'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  null],
+    ['cyan',    'cyan',    null,      'cyan',    'cyan',    'cyan',    'cyan',    null,      'cyan',    'cyan'],
+    ['magenta', null,      'magenta', 'magenta', null,      null,      'magenta', 'magenta', null,      'magenta'],
+    ['hotpink', 'hotpink', 'hotpink', null,      'hotpink', 'hotpink', null,      'hotpink', 'hotpink', 'hotpink'],
+    ['green',   null,      'green',   'green',   'green',   'green',   'green',   'green',   null,      'green'],
+    [null,      'green',   null,      null,      null,      null,      null,      null,      'green',   null],
   ],
 ];
 
@@ -66,11 +88,24 @@ function resetBall() {
 }
 
 // Empieza una partida nueva: nivel 1, 3 vidas y 0 puntos
+// Pasa al siguiente nivel conservando puntos y vidas, o muestra Victoria tras el 3
+function nextLevel() {
+  if (state.level >= LEVELS.length) {
+    state.screen = 'victory';
+    return;
+  }
+  state.level++;
+  ball.speed *= SPEED_PER_LEVEL;
+  loadLevel(state.level);
+  resetBall();
+}
+
 function startGame() {
   state.screen = 'playing';
   state.level = 1;
   state.score = 0;
   state.lives = 3;
+  ball.speed = BASE_SPEED;
   loadLevel(state.level);
   resetBall();
 }
@@ -90,7 +125,7 @@ canvas.addEventListener('mousemove', (e) => {
 
 // Clic: empieza o reinicia la partida, o lanza la bola hacia arriba
 canvas.addEventListener('click', () => {
-  if (state.screen === 'start' || state.screen === 'gameover') {
+  if (state.screen === 'start' || state.screen === 'gameover' || state.screen === 'victory') {
     startGame();
   } else if (state.screen === 'playing' && !state.ballLaunched) {
     state.ballLaunched = true;
@@ -159,6 +194,7 @@ function update(dt) {
     } else {
       ball.vy = ball.y < b.y + b.h / 2 ? -Math.abs(ball.vy) : Math.abs(ball.vy);
     }
+    if (blocks.every((blk) => !blk.alive)) nextLevel();
     break;
   }
 
@@ -187,6 +223,8 @@ function draw() {
     drawOverlay('ARKANOID', 'Haz clic para empezar');
   } else if (state.screen === 'gameover') {
     drawOverlay('GAME OVER', 'Puntuación final: ' + state.score, 'Haz clic para reiniciar');
+  } else if (state.screen === 'victory') {
+    drawOverlay('¡VICTORIA!', 'Puntuación final: ' + state.score, 'Haz clic para reiniciar');
   } else {
     drawHUD();
   }
