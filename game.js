@@ -8,6 +8,7 @@ const MAX_ANGLE = 60 * Math.PI / 180;  // máximo desvío respecto a la vertical
 const state = {
   level: 1,             // 1..3
   score: 0,
+  lives: 3,
   ballLaunched: false,  // false = bola pegada a la pala
 };
 
@@ -146,8 +147,9 @@ function update(dt) {
     break;
   }
 
-  // Provisional hasta el Paso 5 (vidas): si cae por abajo, vuelve a la pala
+  // Al cruzar el borde inferior se pierde una vida y la bola vuelve a la pala
   if (ball.y - ball.r > CANVAS.h) {
+    state.lives = Math.max(0, state.lives - 1);
     resetBall();
   }
 }
@@ -162,6 +164,20 @@ function draw() {
 
   drawSprite(ctx, 'paddle', paddle.x, paddle.y, paddle.w, paddle.h);
   drawSprite(ctx, 'ball', ball.x - ball.r, ball.y - ball.r, ball.r * 2, ball.r * 2);
+
+  drawHUD();
+}
+
+function drawHUD() {
+  ctx.fillStyle = '#fff';
+  ctx.font = '16px monospace';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  ctx.fillText('Puntos: ' + state.score, 10, 20);
+  ctx.textAlign = 'center';
+  ctx.fillText('Nivel: ' + state.level, CANVAS.w / 2, 20);
+  ctx.textAlign = 'right';
+  ctx.fillText('Vidas: ' + state.lives, CANVAS.w - 10, 20);
 }
 
 function loop(time) {
