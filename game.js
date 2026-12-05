@@ -6,6 +6,7 @@ const ctx = canvas.getContext('2d');
 const MAX_ANGLE = 60 * Math.PI / 180;  // máximo desvío respecto a la vertical
 
 const state = {
+  screen: 'start',      // 'start' | 'playing' | 'gameover' | 'victory'
   level: 1,             // 1..3
   score: 0,
   lives: 3,
@@ -64,6 +65,16 @@ function resetBall() {
   ball.y = paddle.y - ball.r;
 }
 
+// Empieza una partida nueva: nivel 1, 3 vidas y 0 puntos
+function startGame() {
+  state.screen = 'playing';
+  state.level = 1;
+  state.score = 0;
+  state.lives = 3;
+  loadLevel(state.level);
+  resetBall();
+}
+
 resetBall();
 loadLevel(state.level);
 
@@ -77,9 +88,11 @@ canvas.addEventListener('mousemove', (e) => {
   paddle.x = Math.max(0, Math.min(CANVAS.w - paddle.w, mouseX - paddle.w / 2));
 });
 
-// Un clic lanza la bola hacia arriba
+// Clic: empieza o reinicia la partida, o lanza la bola hacia arriba
 canvas.addEventListener('click', () => {
-  if (!state.ballLaunched) {
+  if (state.screen === 'start' || state.screen === 'gameover') {
+    startGame();
+  } else if (state.screen === 'playing' && !state.ballLaunched) {
     state.ballLaunched = true;
     ball.vx = 0;
     ball.vy = -ball.speed;
@@ -87,6 +100,8 @@ canvas.addEventListener('click', () => {
 });
 
 function update(dt) {
+  if (state.screen !== 'playing') return;
+
   if (!state.ballLaunched) {
     ball.x = paddle.x + paddle.w / 2;
     ball.y = paddle.y - ball.r;
@@ -150,6 +165,9 @@ function update(dt) {
   // Al cruzar el borde inferior se pierde una vida y la bola vuelve a la pala
   if (ball.y - ball.r > CANVAS.h) {
     state.lives = Math.max(0, state.lives - 1);
+    if (state.lives === 0) {
+      state.screen = 'gameover';
+    }
     resetBall();
   }
 }
@@ -165,7 +183,27 @@ function draw() {
   drawSprite(ctx, 'paddle', paddle.x, paddle.y, paddle.w, paddle.h);
   drawSprite(ctx, 'ball', ball.x - ball.r, ball.y - ball.r, ball.r * 2, ball.r * 2);
 
-  drawHUD();
+  if (state.screen === 'start') {
+    drawOverlay('ARKANOID', 'Haz clic para empezar');
+  } else if (state.screen === 'gameover') {
+    drawOverlay('GAME OVER', 'Puntuación final: ' + state.score, 'Haz clic para reiniciar');
+  } else {
+    drawHUD();
+  }
+}
+
+// Capa semitransparente con un título y hasta dos líneas de texto
+function drawOverlay(title, line1, line2) {
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+  ctx.fillRect(0, 0, CANVAS.w, CANVAS.h);
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 48px monospace';
+  ctx.fillText(title, CANVAS.w / 2, CANVAS.h / 2 - 40);
+  ctx.font = '20px monospace';
+  ctx.fillText(line1, CANVAS.w / 2, CANVAS.h / 2 + 10);
+  if (line2) ctx.fillText(line2, CANVAS.w / 2, CANVAS.h / 2 + 45);
 }
 
 function drawHUD() {
