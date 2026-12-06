@@ -6,7 +6,7 @@ const ctx = canvas.getContext('2d');
 const MAX_ANGLE = 60 * Math.PI / 180;  // máximo desvío respecto a la vertical
 
 const state = {
-  screen: 'start',      // 'start' | 'playing' | 'gameover' | 'victory'
+  screen: 'start',      // 'start' | 'playing' | 'paused' | 'gameover' | 'victory'
   level: 1,             // 1..6
   score: 0,
   lives: 3,
@@ -210,8 +210,20 @@ function canvasPoint(e) {
 
 // La pala sigue al ratón en horizontal, centrada y sin salir del canvas
 canvas.addEventListener('mousemove', (e) => {
+  if (state.screen === 'paused') return;  // en pausa la pala no se mueve
   const mouseX = canvasPoint(e).x;
   paddle.x = Math.max(0, Math.min(CANVAS.w - paddle.w, mouseX - paddle.w / 2));
+});
+
+// Esc o P: pausan la partida y, en pausa, la reanudan; no hacen nada en otras pantallas
+document.addEventListener('keydown', (e) => {
+  if (e.repeat) return;
+  if (e.key !== 'Escape' && e.key !== 'p' && e.key !== 'P') return;
+  if (state.screen === 'playing') {
+    state.screen = 'paused';
+  } else if (state.screen === 'paused') {
+    state.screen = 'playing';
+  }
 });
 
 // Clic: elige nivel en el inicio, vuelve al inicio tras Game Over/Victoria,
@@ -357,6 +369,9 @@ function draw() {
     drawOverlay('GAME OVER', 'Puntuación final: ' + state.score, 'Haz clic para volver al inicio');
   } else if (state.screen === 'victory') {
     drawOverlay('¡VICTORIA!', 'Puntuación final: ' + state.score, 'Haz clic para volver al inicio');
+  } else if (state.screen === 'paused') {
+    drawHUD();
+    drawOverlay('PAUSA', 'Pulsa Esc o P para continuar');
   } else {
     drawHUD();
   }
