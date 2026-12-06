@@ -1,6 +1,6 @@
 # SPEC 03 — Sonidos de rebote y de rotura de bloque
 
-> **Status:** Draft
+> **Status:** Approved
 > **Depends on:** SPEC 01, SPEC 02
 > **Date:** 2026-12-06
 > **Objective:** El juego reproduce `ball-bounce.mp3` cuando la bola rebota en las paredes o en la pala, y `break-sound.mp3` en el instante en que la bola rompe un bloque.
