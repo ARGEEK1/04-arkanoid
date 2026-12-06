@@ -252,8 +252,13 @@ function drawHUD() {
   ctx.fillText('Puntos: ' + state.score, 10, 20);
   ctx.textAlign = 'center';
   ctx.fillText('Nivel: ' + state.level, CANVAS.w / 2, 20);
-  ctx.textAlign = 'right';
-  ctx.fillText('Vidas: ' + state.lives, CANVAS.w - 10, 20);
+
+  // Vidas: una pelota por cada vida disponible, alineadas a la derecha
+  const size = 16, gap = 6;
+  for (let i = 0; i < state.lives; i++) {
+    const x = CANVAS.w - 10 - size - i * (size + gap);
+    drawSprite(ctx, 'ball', x, 20 - size / 2, size, size);
+  }
 }
 
 function loop(time) {

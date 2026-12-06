@@ -1,6 +1,6 @@
 # SPEC 01 — MVP jugable del Arkanoid
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** Ninguna
 > **Date:** 2026-12-05
 > **Objective:** Un Arkanoid jugable en el navegador con ratón, 3 niveles fijos, 3 vidas, puntuación, en HTML, CSS y JavaScript puro sin dependencias.
@@ -76,19 +76,19 @@ Reglas de física:
 
 ## Criterios de aceptación
 
-- [ ] Abrir `index.html` con doble clic muestra la pantalla de inicio sin errores en la consola.
-- [ ] Un clic en la pantalla de inicio empieza el nivel 1 con 3 vidas y 0 puntos.
-- [ ] La pala sigue el ratón en horizontal y nunca sale del canvas.
-- [ ] Con la bola sin lanzar, esta permanece centrada sobre la pala; un clic la lanza hacia arriba.
-- [ ] La bola rebota en las paredes izquierda, derecha y superior.
-- [ ] Golpear la bola con el borde de la pala la desvía más que golpearla con el centro.
-- [ ] Romper un bloque lo elimina y suma los puntos de su color según `POINTS`.
-- [ ] Perder la bola resta una vida y la devuelve a la pala sin lanzar.
-- [ ] Con 0 vidas se muestra Game Over con la puntuación final; un clic reinicia desde el nivel 1 con 3 vidas y 0 puntos.
-- [ ] Romper todos los bloques de los niveles 1 y 2 carga el siguiente conservando puntos y vidas.
-- [ ] Romper todos los bloques del nivel 3 muestra Victoria; un clic reinicia la partida.
-- [ ] El HUD muestra puntos, vidas y nivel actuales.
-- [ ] El repositorio no contiene `package.json` ni dependencias externas.
+- [x] Abrir `index.html` con doble clic muestra la pantalla de inicio sin errores en la consola.
+- [x] Un clic en la pantalla de inicio empieza el nivel 1 con 3 vidas y 0 puntos.
+- [x] La pala sigue el ratón en horizontal y nunca sale del canvas.
+- [x] Con la bola sin lanzar, esta permanece centrada sobre la pala; un clic la lanza hacia arriba.
+- [x] La bola rebota en las paredes izquierda, derecha y superior.
+- [x] Golpear la bola con el borde de la pala la desvía más que golpearla con el centro.
+- [x] Romper un bloque lo elimina y suma los puntos de su color según `POINTS`.
+- [x] Perder la bola resta una vida y la devuelve a la pala sin lanzar.
+- [x] Con 0 vidas se muestra Game Over con la puntuación final; un clic reinicia desde el nivel 1 con 3 vidas y 0 puntos.
+- [x] Romper todos los bloques de los niveles 1 y 2 carga el siguiente conservando puntos y vidas.
+- [x] Romper todos los bloques del nivel 3 muestra Victoria; un clic reinicia la partida.
+- [x] El HUD muestra puntos, vidas y nivel actuales.
+- [x] El repositorio no contiene `package.json` ni dependencias externas.
 
 ## Decisiones
 
@@ -103,6 +103,7 @@ Reglas de física:
 - **No:** bloque `gray` de 2 golpes. Queda para una spec de bloques especiales.
 - **No:** sonidos con los dos mp3 existentes. Los navegadores bloquean el audio hasta que hay un gesto del usuario; el clic de inicio lo cumple.
 - **No:** animación de explosión, pausa y récord. Quedan fuera para mantener el MVP pequeño.
+- **Sí:** las vidas se muestran en el HUD como pelotas (una por vida restante) en lugar de un número. Cambio posterior a la implementación; el criterio "el HUD muestra puntos, vidas y nivel" sigue cumpliéndose.
 - **Sí:** valores numéricos iniciales (canvas 640×480, pala 120×14, bola 320 px/s, bloque 64×24, +10 % de velocidad por nivel). Son punto de partida y se ajustan al probar el juego.
 
 ## Riesgos
