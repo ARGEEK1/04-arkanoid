@@ -1,6 +1,6 @@
 # SPEC 02 — Animación de destrucción de bloques
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01
 > **Date:** 2026-12-06
 > **Objective:** Al romper un bloque se reproduce una animación de explosión de 4 frames (`EXPLOSION_FRAMES`) en su posición, y el cambio de nivel espera a que termine.
@@ -52,16 +52,16 @@ Reglas:
 
 ## Criterios de aceptación
 
-- [ ] Abrir `index.html` no produce errores en la consola.
-- [ ] Al romper un bloque se ven 4 frames de explosión de su color en su posición y a su tamaño (64×24).
-- [ ] La explosión dura unos 150 ms y después el bloque deja de dibujarse.
-- [ ] Los puntos se suman en el momento del impacto, no al terminar la animación.
-- [ ] Un bloque que está explotando no desvía la bola.
-- [ ] Cada color de bloque usa los frames de su propio color (los 6 colores de la SPEC 01).
-- [ ] Al romper el último bloque de los niveles 1 y 2, la explosión se ve completa y después carga el siguiente nivel conservando puntos y vidas.
-- [ ] Al romper el último bloque del nivel 3, la explosión se ve completa y después aparece Victoria.
-- [ ] Al cargar un nivel nuevo no quedan explosiones del nivel anterior.
-- [ ] No se añaden archivos de código ni dependencias; `package.json` sigue sin existir.
+- [x] Abrir `index.html` no produce errores en la consola.
+- [x] Al romper un bloque se ven 4 frames de explosión de su color en su posición y a su tamaño (64×24).
+- [x] La explosión dura unos 150 ms y después el bloque deja de dibujarse.
+- [x] Los puntos se suman en el momento del impacto, no al terminar la animación.
+- [x] Un bloque que está explotando no desvía la bola.
+- [x] Cada color de bloque usa los frames de su propio color (los 6 colores de la SPEC 01).
+- [x] Al romper el último bloque de los niveles 1 y 2, la explosión se ve completa y después carga el siguiente nivel conservando puntos y vidas.
+- [x] Al romper el último bloque del nivel 3, la explosión se ve completa y después aparece Victoria.
+- [x] Al cargar un nivel nuevo no quedan explosiones del nivel anterior.
+- [x] No se añaden archivos de código ni dependencias; `package.json` sigue sin existir.
 
 ## Decisiones
 
