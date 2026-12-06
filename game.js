@@ -17,10 +17,8 @@ const paddle = { x: 260, y: 450, w: 120, h: 14 };  // x = borde izquierdo
 const ball   = { x: 0, y: 0, r: 8, vx: 0, vy: 0, speed: 320 };
 
 // Puntos por color
-const POINTS = { red: 70, yellow: 60, cyan: 50, magenta: 40, hotpink: 30, green: 20 };
-
-const BASE_SPEED = 320;
-const SPEED_PER_LEVEL = 1.1;  // +10 % de velocidad por nivel
+const POINTS = { red: 70, yellow: 60, cyan: 50, magenta: 40, hotpink: 30, green: 20, gray: 100 };
+const HITS   = { gray: 2 };  // golpes necesarios; los colores ausentes valen 1
 
 const BLOCK = { w: 64, h: 24, offsetY: 60 };
 
@@ -40,28 +38,29 @@ function playSound(name) {
   sound.play().catch(() => {});
 }
 
-// Matriz por nivel: 10 columnas; cada celda es una clave de color o null
+// Un nivel: { speed, paddleW, layout }
+// layout: matriz de 10 columnas; cada celda es una clave de color o null
 const LEVELS = [
   // Nivel 1
-  [
+  { speed: 320, paddleW: 120, layout: [
     ['red',     'red',     'red',     'red',     'red',     'red',     'red',     'red',     'red',     'red'],
     ['yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow'],
     ['cyan',    'cyan',    'cyan',    'cyan',    'cyan',    'cyan',    'cyan',    'cyan',    'cyan',    'cyan'],
     ['magenta', 'magenta', 'magenta', 'magenta', 'magenta', 'magenta', 'magenta', 'magenta', 'magenta', 'magenta'],
     ['hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink'],
     ['green',   'green',   'green',   'green',   'green',   'green',   'green',   'green',   'green',   'green'],
-  ],
+  ] },
   // Nivel 2
-  [
+  { speed: 350, paddleW: 112, layout: [
     ['red',     null,      'red',     null,      'red',     'red',     null,      'red',     null,      'red'],
     ['yellow',  'yellow',  null,      'yellow',  'yellow',  'yellow',  'yellow',  null,      'yellow',  'yellow'],
     ['cyan',    'cyan',    'cyan',    null,      'cyan',    'cyan',    null,      'cyan',    'cyan',    'cyan'],
     ['magenta', 'magenta', null,      'magenta', 'magenta', 'magenta', 'magenta', null,      'magenta', 'magenta'],
     ['hotpink', null,      'hotpink', null,      'hotpink', 'hotpink', null,      'hotpink', null,      'hotpink'],
     ['green',   'green',   'green',   'green',   null,      null,      'green',   'green',   'green',   'green'],
-  ],
+  ] },
   // Nivel 3
-  [
+  { speed: 385, paddleW: 104, layout: [
     [null,      null,      'red',     'red',     'red',     'red',     'red',     'red',     null,      null],
     [null,      'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  null],
     ['cyan',    'cyan',    null,      'cyan',    'cyan',    'cyan',    'cyan',    null,      'cyan',    'cyan'],
@@ -69,17 +68,25 @@ const LEVELS = [
     ['hotpink', 'hotpink', 'hotpink', null,      'hotpink', 'hotpink', null,      'hotpink', 'hotpink', 'hotpink'],
     ['green',   null,      'green',   'green',   'green',   'green',   'green',   'green',   null,      'green'],
     [null,      'green',   null,      null,      null,      null,      null,      null,      'green',   null],
-  ],
+  ] },
 ];
 
-// Un bloque: { x, y, w, h, color, points, alive, explodingT }
+// Un bloque: { x, y, w, h, color, points, hits, alive, explodingT }
+// hits: golpes que le quedan; al llegar a 0 el bloque se rompe
 // explodingT: ms desde el impacto; null mientras alive es true
 let blocks = [];
 
-// Crea los bloques del nivel indicado (1..3) a partir de su matriz
+// Carga el nivel indicado (1..3): fija velocidad de la bola y ancho de la pala,
+// y crea los bloques a partir de su matriz
 function loadLevel(level) {
+  const cfg = LEVELS[level - 1];
+  ball.speed = cfg.speed;
+  const center = paddle.x + paddle.w / 2;
+  paddle.w = cfg.paddleW;
+  paddle.x = Math.max(0, Math.min(CANVAS.w - paddle.w, center - paddle.w / 2));
+
   blocks = [];
-  LEVELS[level - 1].forEach((row, r) => {
+  cfg.layout.forEach((row, r) => {
     row.forEach((color, c) => {
       if (!color) return;
       blocks.push({
@@ -89,6 +96,7 @@ function loadLevel(level) {
         h: BLOCK.h,
         color,
         points: POINTS[color],
+        hits: HITS[color] || 1,
         alive: true,
         explodingT: null,
       });
@@ -113,7 +121,6 @@ function nextLevel() {
     return;
   }
   state.level++;
-  ball.speed *= SPEED_PER_LEVEL;
   loadLevel(state.level);
   resetBall();
 }
@@ -123,13 +130,12 @@ function startGame() {
   state.level = 1;
   state.score = 0;
   state.lives = 3;
-  ball.speed = BASE_SPEED;
   loadLevel(state.level);
   resetBall();
 }
 
-resetBall();
 loadLevel(state.level);
+resetBall();
 
 let lastTime = 0;
 
@@ -219,10 +225,16 @@ function update(dt) {
     const dy = ball.y - nearY;
     if (dx * dx + dy * dy >= ball.r * ball.r) continue;
 
-    b.alive = false;
-    b.explodingT = 0;
-    state.score += b.points;
-    playSound('break');
+    b.hits--;
+    if (b.hits > 0) {
+      // Golpe que no rompe el bloque: rebota sin puntuar
+      playSound('bounce');
+    } else {
+      b.alive = false;
+      b.explodingT = 0;
+      state.score += b.points;
+      playSound('break');
+    }
 
     const overlapX = Math.min(ball.x + ball.r - b.x, b.x + b.w - (ball.x - ball.r));
     const overlapY = Math.min(ball.y + ball.r - b.y, b.y + b.h - (ball.y - ball.r));
@@ -250,7 +262,14 @@ function draw() {
 
   for (const b of blocks) {
     if (b.alive) {
+      // Bloque de varios golpes ya dañado: semitransparente
+      const damaged = b.hits < (HITS[b.color] || 1);
+      if (damaged) {
+        ctx.save();
+        ctx.globalAlpha = 0.5;
+      }
       drawSprite(ctx, 'block_' + b.color, b.x, b.y, b.w, b.h);
+      if (damaged) ctx.restore();
     } else if (b.explodingT !== null && b.explodingT < EXPLOSION_DURATION) {
       const i = Math.min(3, Math.floor(b.explodingT / (EXPLOSION_DURATION / 4)));
       drawFrame(ctx, EXPLOSION_FRAMES[b.color][i], b.x, b.y, b.w, b.h);
