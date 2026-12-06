@@ -24,6 +24,22 @@ const SPEED_PER_LEVEL = 1.1;  // +10 % de velocidad por nivel
 
 const BLOCK = { w: 64, h: 24, offsetY: 60 };
 
+const SOUND_VOLUME = 0.5;  // 0..1, volumen fijo de todos los efectos
+
+// Audios base, creados una sola vez al cargar el script
+const SOUNDS = {
+  bounce: new Audio('assets/sounds/ball-bounce.mp3'),
+  break:  new Audio('assets/sounds/break-sound.mp3'),
+};
+for (const s of Object.values(SOUNDS)) s.preload = 'auto';
+
+// Reproduce una copia del audio indicado ('bounce' | 'break'), para poder solapar sonidos
+function playSound(name) {
+  const sound = SOUNDS[name].cloneNode();
+  sound.volume = SOUND_VOLUME;
+  sound.play().catch(() => {});
+}
+
 // Matriz por nivel: 10 columnas; cada celda es una clave de color o null
 const LEVELS = [
   // Nivel 1
@@ -165,13 +181,16 @@ function update(dt) {
   if (ball.x - ball.r < 0) {
     ball.x = ball.r;
     ball.vx = Math.abs(ball.vx);
+    playSound('bounce');
   } else if (ball.x + ball.r > CANVAS.w) {
     ball.x = CANVAS.w - ball.r;
     ball.vx = -Math.abs(ball.vx);
+    playSound('bounce');
   }
   if (ball.y - ball.r < 0) {
     ball.y = ball.r;
     ball.vy = Math.abs(ball.vy);
+    playSound('bounce');
   }
 
   // Pala: el ángulo depende del punto de impacto (centro ≈ vertical, bordes ±60°)
@@ -187,6 +206,7 @@ function update(dt) {
     ball.vx = ball.speed * Math.sin(angle);
     ball.vy = -ball.speed * Math.cos(angle);
     ball.y = paddle.y - ball.r;
+    playSound('bounce');
   }
 
   // Bloques: se elimina el primero golpeado y se invierte vx o vy
