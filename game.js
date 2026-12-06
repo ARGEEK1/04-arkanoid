@@ -146,6 +146,12 @@ function update(dt) {
     }
   }
 
+  // Fin de nivel: sin bloques vivos ni explosiones activas
+  if (blocks.every((b) => !b.alive && b.explodingT >= EXPLOSION_DURATION)) {
+    nextLevel();
+    return;
+  }
+
   if (!state.ballLaunched) {
     ball.x = paddle.x + paddle.w / 2;
     ball.y = paddle.y - ball.r;
@@ -204,7 +210,6 @@ function update(dt) {
     } else {
       ball.vy = ball.y < b.y + b.h / 2 ? -Math.abs(ball.vy) : Math.abs(ball.vy);
     }
-    if (blocks.every((blk) => !blk.alive)) nextLevel();
     break;
   }
 
