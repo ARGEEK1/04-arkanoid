@@ -56,7 +56,8 @@ const LEVELS = [
   ],
 ];
 
-// Un bloque: { x, y, w, h, color, points, alive }
+// Un bloque: { x, y, w, h, color, points, alive, explodingT }
+// explodingT: ms desde el impacto; null mientras alive es true
 let blocks = [];
 
 // Crea los bloques del nivel indicado (1..3) a partir de su matriz
@@ -73,6 +74,7 @@ function loadLevel(level) {
         color,
         points: POINTS[color],
         alive: true,
+        explodingT: null,
       });
     });
   });
@@ -137,6 +139,13 @@ canvas.addEventListener('click', () => {
 function update(dt) {
   if (state.screen !== 'playing') return;
 
+  // Explosiones: avanzan aunque la bola no esté lanzada
+  for (const b of blocks) {
+    if (!b.alive && b.explodingT !== null && b.explodingT < EXPLOSION_DURATION) {
+      b.explodingT += dt * 1000;
+    }
+  }
+
   if (!state.ballLaunched) {
     ball.x = paddle.x + paddle.w / 2;
     ball.y = paddle.y - ball.r;
@@ -185,6 +194,7 @@ function update(dt) {
     if (dx * dx + dy * dy >= ball.r * ball.r) continue;
 
     b.alive = false;
+    b.explodingT = 0;
     state.score += b.points;
 
     const overlapX = Math.min(ball.x + ball.r - b.x, b.x + b.w - (ball.x - ball.r));
@@ -213,7 +223,12 @@ function draw() {
   ctx.fillRect(0, 0, CANVAS.w, CANVAS.h);
 
   for (const b of blocks) {
-    if (b.alive) drawSprite(ctx, 'block_' + b.color, b.x, b.y, b.w, b.h);
+    if (b.alive) {
+      drawSprite(ctx, 'block_' + b.color, b.x, b.y, b.w, b.h);
+    } else if (b.explodingT !== null && b.explodingT < EXPLOSION_DURATION) {
+      const i = Math.min(3, Math.floor(b.explodingT / (EXPLOSION_DURATION / 4)));
+      drawFrame(ctx, EXPLOSION_FRAMES[b.color][i], b.x, b.y, b.w, b.h);
+    }
   }
 
   drawSprite(ctx, 'paddle', paddle.x, paddle.y, paddle.w, paddle.h);
