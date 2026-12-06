@@ -7,7 +7,7 @@ const MAX_ANGLE = 60 * Math.PI / 180;  // máximo desvío respecto a la vertical
 
 const state = {
   screen: 'start',      // 'start' | 'playing' | 'gameover' | 'victory'
-  level: 1,             // 1..3
+  level: 1,             // 1..6
   score: 0,
   lives: 3,
   ballLaunched: false,  // false = bola pegada a la pala
@@ -41,7 +41,7 @@ function playSound(name) {
 // Un nivel: { speed, paddleW, layout }
 // layout: matriz de 10 columnas; cada celda es una clave de color o null
 const LEVELS = [
-  // Nivel 1
+  // Nivel 1: franjas completas por color
   { speed: 320, paddleW: 120, layout: [
     ['red',     'red',     'red',     'red',     'red',     'red',     'red',     'red',     'red',     'red'],
     ['yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow'],
@@ -50,24 +50,56 @@ const LEVELS = [
     ['hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink'],
     ['green',   'green',   'green',   'green',   'green',   'green',   'green',   'green',   'green',   'green'],
   ] },
-  // Nivel 2
+  // Nivel 2: tablero de ajedrez
   { speed: 350, paddleW: 112, layout: [
-    ['red',     null,      'red',     null,      'red',     'red',     null,      'red',     null,      'red'],
-    ['yellow',  'yellow',  null,      'yellow',  'yellow',  'yellow',  'yellow',  null,      'yellow',  'yellow'],
-    ['cyan',    'cyan',    'cyan',    null,      'cyan',    'cyan',    null,      'cyan',    'cyan',    'cyan'],
-    ['magenta', 'magenta', null,      'magenta', 'magenta', 'magenta', 'magenta', null,      'magenta', 'magenta'],
-    ['hotpink', null,      'hotpink', null,      'hotpink', 'hotpink', null,      'hotpink', null,      'hotpink'],
-    ['green',   'green',   'green',   'green',   null,      null,      'green',   'green',   'green',   'green'],
+    ['red',     null,      'red',     null,      'red',     null,      'red',     null,      'red',     null],
+    [null,      'yellow',  null,      'yellow',  null,      'yellow',  null,      'yellow',  null,      'yellow'],
+    ['cyan',    null,      'cyan',    null,      'cyan',    null,      'cyan',    null,      'cyan',    null],
+    [null,      'magenta', null,      'magenta', null,      'magenta', null,      'magenta', null,      'magenta'],
+    ['hotpink', null,      'hotpink', null,      'hotpink', null,      'hotpink', null,      'hotpink', null],
+    [null,      'green',   null,      'green',   null,      'green',   null,      'green',   null,      'green'],
   ] },
-  // Nivel 3
+  // Nivel 3: pirámide invertida
   { speed: 385, paddleW: 104, layout: [
-    [null,      null,      'red',     'red',     'red',     'red',     'red',     'red',     null,      null],
-    [null,      'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  null],
-    ['cyan',    'cyan',    null,      'cyan',    'cyan',    'cyan',    'cyan',    null,      'cyan',    'cyan'],
-    ['magenta', null,      'magenta', 'magenta', null,      null,      'magenta', 'magenta', null,      'magenta'],
-    ['hotpink', 'hotpink', 'hotpink', null,      'hotpink', 'hotpink', null,      'hotpink', 'hotpink', 'hotpink'],
-    ['green',   null,      'green',   'green',   'green',   'green',   'green',   'green',   null,      'green'],
-    [null,      'green',   null,      null,      null,      null,      null,      null,      'green',   null],
+    ['red',     'red',     'red',     'red',     'red',     'red',     'red',     'red',     'red',     'red'],
+    ['yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow'],
+    [null,      'cyan',    'cyan',    'cyan',    'cyan',    'cyan',    'cyan',    'cyan',    'cyan',    null],
+    [null,      'magenta', 'magenta', 'magenta', 'magenta', 'magenta', 'magenta', 'magenta', 'magenta', null],
+    [null,      null,      'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', null,      null],
+    [null,      null,      null,      'green',   'green',   'green',   'green',   null,      null,      null],
+    [null,      null,      null,      null,      'red',     'red',     null,      null,      null,      null],
+  ] },
+  // Nivel 4: diamante con núcleo gray
+  { speed: 420, paddleW: 96, layout: [
+    [null,      null,      null,      null,      'red',     'red',     null,      null,      null,      null],
+    [null,      null,      null,      'yellow',  'yellow',  'yellow',  'yellow',  null,      null,      null],
+    [null,      null,      'cyan',    'cyan',    'gray',    'gray',    'cyan',    'cyan',    null,      null],
+    [null,      'magenta', 'magenta', 'magenta', 'gray',    'gray',    'magenta', 'magenta', 'magenta', null],
+    [null,      null,      'cyan',    'cyan',    'gray',    'gray',    'cyan',    'cyan',    null,      null],
+    [null,      null,      null,      'yellow',  'yellow',  'yellow',  'yellow',  null,      null,      null],
+    [null,      null,      null,      null,      'red',     'red',     null,      null,      null,      null],
+  ] },
+  // Nivel 5: columnas separadas por muros gray
+  { speed: 460, paddleW: 88, layout: [
+    ['cyan',    'cyan',    'cyan',    'gray',    'yellow',  'yellow',  'gray',    'hotpink', 'hotpink', 'hotpink'],
+    ['cyan',    'cyan',    'cyan',    'gray',    'yellow',  'yellow',  'gray',    'hotpink', 'hotpink', 'hotpink'],
+    ['cyan',    'cyan',    'cyan',    'gray',    'yellow',  'yellow',  'gray',    'hotpink', 'hotpink', 'hotpink'],
+    ['cyan',    'cyan',    'cyan',    'gray',    'yellow',  'yellow',  'gray',    'hotpink', 'hotpink', 'hotpink'],
+    ['cyan',    'cyan',    'cyan',    'gray',    'yellow',  'yellow',  'gray',    'hotpink', 'hotpink', 'hotpink'],
+    ['cyan',    'cyan',    'cyan',    'gray',    'yellow',  'yellow',  'gray',    'hotpink', 'hotpink', 'hotpink'],
+    ['cyan',    'cyan',    'cyan',    'gray',    'yellow',  'yellow',  'gray',    'hotpink', 'hotpink', 'hotpink'],
+    ['cyan',    'cyan',    'cyan',    'gray',    'yellow',  'yellow',  'gray',    'hotpink', 'hotpink', 'hotpink'],
+  ] },
+  // Nivel 6: fortaleza con marco gray
+  { speed: 500, paddleW: 80, layout: [
+    ['gray',    'gray',    'gray',    'gray',    'gray',    'gray',    'gray',    'gray',    'gray',    'gray'],
+    ['gray',    'red',     'red',     'red',     'red',     'red',     'red',     'red',     'red',     'gray'],
+    ['gray',    'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'yellow',  'gray'],
+    ['gray',    'cyan',    'cyan',    'cyan',    'cyan',    'cyan',    'cyan',    'cyan',    'cyan',    'gray'],
+    ['gray',    'magenta', 'magenta', 'magenta', 'magenta', 'magenta', 'magenta', 'magenta', 'magenta', 'gray'],
+    ['gray',    'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'hotpink', 'gray'],
+    ['gray',    'green',   'green',   'green',   'green',   'green',   'green',   'green',   'green',   'gray'],
+    ['gray',    'gray',    'gray',    'gray',    'red',     'red',     'gray',    'gray',    'gray',    'gray'],
   ] },
 ];
 
@@ -76,7 +108,7 @@ const LEVELS = [
 // explodingT: ms desde el impacto; null mientras alive es true
 let blocks = [];
 
-// Carga el nivel indicado (1..3): fija velocidad de la bola y ancho de la pala,
+// Carga el nivel indicado (1..6): fija velocidad de la bola y ancho de la pala,
 // y crea los bloques a partir de su matriz
 function loadLevel(level) {
   const cfg = LEVELS[level - 1];
