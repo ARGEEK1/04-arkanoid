@@ -1,6 +1,6 @@
 # SPEC 04 — Seis niveles con dificultad creciente y bloques gray
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01, SPEC 02, SPEC 03
 > **Date:** 2026-12-06
 > **Objective:** El juego pasa a tener 6 niveles con distribución de bloques distinta en cada uno, cuya dificultad aumenta con la velocidad de la bola, una pala más estrecha, más filas y bloques gray de 2 golpes.
@@ -69,8 +69,8 @@ Reglas:
 
 ## Criterios de aceptación
 
-- [ ] Abrir `index.html` no produce errores en la consola.
-- [ ] Existen 6 niveles y ninguno repite la distribución de bloques de otro.
+- [x] Abrir `index.html` no produce errores en la consola.
+- [x] Existen 6 niveles y ninguno repite la distribución de bloques de otro.
 - [ ] En cada nivel la velocidad de la bola y el ancho de la pala coinciden con la tabla.
 - [ ] Los niveles 1–2 tienen 6 filas, los 3–4 tienen 7 y los 5–6 tienen 8.
 - [ ] Solo los niveles 4, 5 y 6 contienen bloques gray.
