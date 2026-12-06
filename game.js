@@ -192,6 +192,9 @@ const LEVEL_BUTTONS = LEVELS.map((_, i) => {
   };
 });
 
+// Botón "Continuar" del menú de pausa (level: null)
+const CONTINUE_BUTTON = { x: 220, y: 370, w: 200, h: 44, label: 'Continuar', level: null };
+
 // Devuelve el botón de la lista bajo el punto, o undefined
 function buttonAt(buttons, p) {
   return buttons.find((b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
@@ -232,6 +235,12 @@ canvas.addEventListener('click', (e) => {
   if (state.screen === 'start') {
     const btn = buttonAt(LEVEL_BUTTONS, canvasPoint(e));
     if (btn) startGame(btn.level);
+  } else if (state.screen === 'paused') {
+    // En pausa solo se atienden los botones; fuera de ellos no pasa nada
+    const btn = buttonAt([CONTINUE_BUTTON, ...LEVEL_BUTTONS], canvasPoint(e));
+    if (!btn) return;
+    if (btn.level === null) state.screen = 'playing';
+    else startGame(btn.level);
   } else if (state.screen === 'gameover' || state.screen === 'victory') {
     goToStart();
   } else if (state.screen === 'playing' && !state.ballLaunched) {
@@ -371,7 +380,9 @@ function draw() {
     drawOverlay('¡VICTORIA!', 'Puntuación final: ' + state.score, 'Haz clic para volver al inicio');
   } else if (state.screen === 'paused') {
     drawHUD();
-    drawOverlay('PAUSA', 'Pulsa Esc o P para continuar');
+    drawOverlay('PAUSA', 'Elegir un nivel reinicia la partida');
+    drawButtons(LEVEL_BUTTONS, state.level);
+    drawButtons([CONTINUE_BUTTON]);
   } else {
     drawHUD();
   }
@@ -392,17 +403,19 @@ function drawOverlay(title, line1, line2) {
 }
 
 // Dibuja una lista de botones (rectángulo con borde y etiqueta centrada)
-function drawButtons(buttons) {
+// El botón cuyo level coincide con activeLevel se resalta
+function drawButtons(buttons, activeLevel) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = 'bold 22px monospace';
   for (const b of buttons) {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+    const active = b.level !== null && b.level === activeLevel;
+    ctx.fillStyle = active ? '#fff' : 'rgba(255, 255, 255, 0.15)';
     ctx.fillRect(b.x, b.y, b.w, b.h);
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = 2;
     ctx.strokeRect(b.x, b.y, b.w, b.h);
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = active ? '#1a1a2e' : '#fff';
     ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2);
   }
 }
