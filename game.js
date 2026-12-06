@@ -145,8 +145,7 @@ function resetBall() {
   ball.y = paddle.y - ball.r;
 }
 
-// Empieza una partida nueva: nivel 1, 3 vidas y 0 puntos
-// Pasa al siguiente nivel conservando puntos y vidas, o muestra Victoria tras el 3
+// Pasa al siguiente nivel conservando puntos y vidas, o muestra Victoria tras el último
 function nextLevel() {
   if (state.level >= LEVELS.length) {
     state.screen = 'victory';
@@ -157,9 +156,10 @@ function nextLevel() {
   resetBall();
 }
 
-function startGame() {
+// Empieza una partida en el nivel indicado: 3 vidas y 0 puntos
+function startGame(level) {
   state.screen = 'playing';
-  state.level = 1;
+  state.level = level;
   state.score = 0;
   state.lives = 3;
   loadLevel(state.level);
@@ -171,18 +171,25 @@ resetBall();
 
 let lastTime = 0;
 
+// Convierte un evento de ratón a coordenadas del canvas (corrige borde y escalado CSS)
+function canvasPoint(e) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left - canvas.clientLeft) * (CANVAS.w / canvas.clientWidth),
+    y: (e.clientY - rect.top - canvas.clientTop) * (CANVAS.h / canvas.clientHeight),
+  };
+}
+
 // La pala sigue al ratón en horizontal, centrada y sin salir del canvas
 canvas.addEventListener('mousemove', (e) => {
-  const rect = canvas.getBoundingClientRect();
-  const scale = CANVAS.w / canvas.clientWidth;
-  const mouseX = (e.clientX - rect.left - canvas.clientLeft) * scale;
+  const mouseX = canvasPoint(e).x;
   paddle.x = Math.max(0, Math.min(CANVAS.w - paddle.w, mouseX - paddle.w / 2));
 });
 
 // Clic: empieza o reinicia la partida, o lanza la bola hacia arriba
 canvas.addEventListener('click', () => {
   if (state.screen === 'start' || state.screen === 'gameover' || state.screen === 'victory') {
-    startGame();
+    startGame(1);
   } else if (state.screen === 'playing' && !state.ballLaunched) {
     state.ballLaunched = true;
     ball.vx = 0;
