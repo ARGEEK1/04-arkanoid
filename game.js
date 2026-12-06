@@ -169,6 +169,34 @@ function startGame(level) {
 loadLevel(state.level);
 resetBall();
 
+// Vuelve a la pantalla de inicio con el nivel 1 cargado de fondo
+function goToStart() {
+  state.screen = 'start';
+  state.level = 1;
+  loadLevel(1);
+  resetBall();
+}
+
+// Botones de nivel dibujados en el canvas: { x, y, w, h, label, level }
+// Una fila centrada, uno por nivel
+const LEVEL_BUTTON = { w: 60, h: 44, gap: 14, y: 300 };
+const LEVEL_BUTTONS = LEVELS.map((_, i) => {
+  const rowW = LEVELS.length * LEVEL_BUTTON.w + (LEVELS.length - 1) * LEVEL_BUTTON.gap;
+  return {
+    x: (CANVAS.w - rowW) / 2 + i * (LEVEL_BUTTON.w + LEVEL_BUTTON.gap),
+    y: LEVEL_BUTTON.y,
+    w: LEVEL_BUTTON.w,
+    h: LEVEL_BUTTON.h,
+    label: String(i + 1),
+    level: i + 1,
+  };
+});
+
+// Devuelve el botón de la lista bajo el punto, o undefined
+function buttonAt(buttons, p) {
+  return buttons.find((b) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
+}
+
 let lastTime = 0;
 
 // Convierte un evento de ratón a coordenadas del canvas (corrige borde y escalado CSS)
@@ -186,10 +214,14 @@ canvas.addEventListener('mousemove', (e) => {
   paddle.x = Math.max(0, Math.min(CANVAS.w - paddle.w, mouseX - paddle.w / 2));
 });
 
-// Clic: empieza o reinicia la partida, o lanza la bola hacia arriba
-canvas.addEventListener('click', () => {
-  if (state.screen === 'start' || state.screen === 'gameover' || state.screen === 'victory') {
-    startGame(1);
+// Clic: elige nivel en el inicio, vuelve al inicio tras Game Over/Victoria,
+// o lanza la bola hacia arriba
+canvas.addEventListener('click', (e) => {
+  if (state.screen === 'start') {
+    const btn = buttonAt(LEVEL_BUTTONS, canvasPoint(e));
+    if (btn) startGame(btn.level);
+  } else if (state.screen === 'gameover' || state.screen === 'victory') {
+    goToStart();
   } else if (state.screen === 'playing' && !state.ballLaunched) {
     state.ballLaunched = true;
     ball.vx = 0;
@@ -319,11 +351,12 @@ function draw() {
   drawSprite(ctx, 'ball', ball.x - ball.r, ball.y - ball.r, ball.r * 2, ball.r * 2);
 
   if (state.screen === 'start') {
-    drawOverlay('ARKANOID', 'Haz clic para empezar');
+    drawOverlay('ARKANOID', 'Elige un nivel');
+    drawButtons(LEVEL_BUTTONS);
   } else if (state.screen === 'gameover') {
-    drawOverlay('GAME OVER', 'Puntuación final: ' + state.score, 'Haz clic para reiniciar');
+    drawOverlay('GAME OVER', 'Puntuación final: ' + state.score, 'Haz clic para volver al inicio');
   } else if (state.screen === 'victory') {
-    drawOverlay('¡VICTORIA!', 'Puntuación final: ' + state.score, 'Haz clic para reiniciar');
+    drawOverlay('¡VICTORIA!', 'Puntuación final: ' + state.score, 'Haz clic para volver al inicio');
   } else {
     drawHUD();
   }
@@ -341,6 +374,22 @@ function drawOverlay(title, line1, line2) {
   ctx.font = '20px monospace';
   ctx.fillText(line1, CANVAS.w / 2, CANVAS.h / 2 + 10);
   if (line2) ctx.fillText(line2, CANVAS.w / 2, CANVAS.h / 2 + 45);
+}
+
+// Dibuja una lista de botones (rectángulo con borde y etiqueta centrada)
+function drawButtons(buttons) {
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 22px monospace';
+  for (const b of buttons) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+    ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(b.x, b.y, b.w, b.h);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2);
+  }
 }
 
 function drawHUD() {
