@@ -71,16 +71,16 @@ Reglas:
 
 - [x] Abrir `index.html` no produce errores en la consola.
 - [x] Existen 6 niveles y ninguno repite la distribución de bloques de otro.
-- [ ] En cada nivel la velocidad de la bola y el ancho de la pala coinciden con la tabla.
-- [ ] Los niveles 1–2 tienen 6 filas, los 3–4 tienen 7 y los 5–6 tienen 8.
-- [ ] Solo los niveles 4, 5 y 6 contienen bloques gray.
-- [ ] El primer golpe a un gray lo deja semitransparente, rebota la bola, suena `ball-bounce.mp3` y no suma puntos.
-- [ ] El segundo golpe a un gray suma 100 puntos, suena `break-sound.mp3` y reproduce la explosión.
-- [ ] El nivel no termina mientras quede un gray sin romper.
-- [ ] Al romper todo el nivel N (1–5) carga el N+1 conservando puntos y vidas.
-- [ ] Al romper todo el nivel 6 aparece Victoria.
-- [ ] Al perder una vida, la pala conserva el ancho del nivel actual.
-- [ ] No se añaden archivos de código ni dependencias; `package.json` sigue sin existir.
+- [x] En cada nivel la velocidad de la bola y el ancho de la pala coinciden con la tabla.
+- [x] Los niveles 1–2 tienen 6 filas, los 3–4 tienen 7 y los 5–6 tienen 8.
+- [x] Solo los niveles 4, 5 y 6 contienen bloques gray.
+- [x] El primer golpe a un gray lo deja semitransparente, rebota la bola, suena `ball-bounce.mp3` y no suma puntos.
+- [x] El segundo golpe a un gray suma 100 puntos, suena `break-sound.mp3` y reproduce la explosión.
+- [x] El nivel no termina mientras quede un gray sin romper.
+- [x] Al romper todo el nivel N (1–5) carga el N+1 conservando puntos y vidas.
+- [x] Al romper todo el nivel 6 aparece Victoria.
+- [x] Al perder una vida, la pala conserva el ancho del nivel actual.
+- [x] No se añaden archivos de código ni dependencias; `package.json` sigue sin existir.
 
 ## Decisiones
 

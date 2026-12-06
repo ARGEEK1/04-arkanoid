@@ -1,6 +1,6 @@
 # SPEC 05 — Pausa y selector de nivel
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01, SPEC 04
 > **Date:** 2026-12-06
 > **Objective:** El jugador puede pausar con Esc o P y elegir con el ratón cualquiera de los 6 niveles desde la pantalla de inicio o desde el menú de pausa.
@@ -62,20 +62,20 @@ Reglas:
 
 ## Criterios de aceptación
 
-- [ ] Abrir `index.html` no produce errores en la consola.
-- [ ] La pantalla de inicio muestra 6 botones de nivel.
-- [ ] Clic en el botón N empieza el nivel N con 3 vidas y 0 puntos.
-- [ ] Clic fuera de los botones en la pantalla de inicio no empieza la partida.
-- [ ] Empezando en el nivel N, al completarlo se pasa al N+1, y tras el 6 aparece Victoria.
-- [ ] Esc o P durante la partida la pausan: bola, explosiones y pala dejan de moverse.
-- [ ] En pausa, Esc o P reanudan con la bola en la misma posición y velocidad.
-- [ ] En pausa, un clic fuera de los botones no lanza la bola.
-- [ ] El menú de pausa muestra "Continuar" y los 6 niveles, con el actual resaltado.
-- [ ] "Continuar" reanuda la partida.
-- [ ] Elegir un nivel en la pausa empieza ese nivel con 3 vidas y 0 puntos.
-- [ ] Esc o P no hacen nada en inicio, Game Over o Victoria.
-- [ ] Clic en Game Over o Victoria lleva a la pantalla de inicio con el selector.
-- [ ] No se añaden archivos de código ni dependencias; `package.json` sigue sin existir.
+- [x] Abrir `index.html` no produce errores en la consola.
+- [x] La pantalla de inicio muestra 6 botones de nivel.
+- [x] Clic en el botón N empieza el nivel N con 3 vidas y 0 puntos.
+- [x] Clic fuera de los botones en la pantalla de inicio no empieza la partida.
+- [x] Empezando en el nivel N, al completarlo se pasa al N+1, y tras el 6 aparece Victoria.
+- [x] Esc o P durante la partida la pausan: bola, explosiones y pala dejan de moverse.
+- [x] En pausa, Esc o P reanudan con la bola en la misma posición y velocidad.
+- [x] En pausa, un clic fuera de los botones no lanza la bola.
+- [x] El menú de pausa muestra "Continuar" y los 6 niveles, con el actual resaltado.
+- [x] "Continuar" reanuda la partida.
+- [x] Elegir un nivel en la pausa empieza ese nivel con 3 vidas y 0 puntos.
+- [x] Esc o P no hacen nada en inicio, Game Over o Victoria.
+- [x] Clic en Game Over o Victoria lleva a la pantalla de inicio con el selector.
+- [x] No se añaden archivos de código ni dependencias; `package.json` sigue sin existir.
 
 ## Decisiones
 
