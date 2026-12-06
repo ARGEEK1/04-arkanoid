@@ -1,6 +1,6 @@
 # SPEC 03 — Sonidos de rebote y de rotura de bloque
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01, SPEC 02
 > **Date:** 2026-12-06
 > **Objective:** El juego reproduce `ball-bounce.mp3` cuando la bola rebota en las paredes o en la pala, y `break-sound.mp3` en el instante en que la bola rompe un bloque.
@@ -61,17 +61,17 @@ Reglas:
 
 ## Criterios de aceptación
 
-- [ ] Abrir `index.html` con doble clic no produce errores en la consola.
-- [ ] La bola suena (`ball-bounce.mp3`) al rebotar en la pared izquierda, en la derecha y en la superior.
-- [ ] La bola suena (`ball-bounce.mp3`) al rebotar en la pala.
-- [ ] Al romper un bloque suena `break-sound.mp3` en el momento del impacto, no al terminar la explosión.
-- [ ] Al romper un bloque no suena además `ball-bounce.mp3`.
-- [ ] No hay sonido al perder la bola por el borde inferior, ni en las pantallas de inicio, Game Over y Victoria.
-- [ ] Con la bola sin lanzar no se reproduce ningún sonido.
-- [ ] Dos eventos de sonido seguidos (p. ej. pared y bloque en pocos milisegundos) se oyen superpuestos, sin que el primero se corte.
-- [ ] El volumen se controla únicamente con `SOUND_VOLUME`.
+- [x] Abrir `index.html` con doble clic no produce errores en la consola.
+- [x] La bola suena (`ball-bounce.mp3`) al rebotar en la pared izquierda, en la derecha y en la superior.
+- [x] La bola suena (`ball-bounce.mp3`) al rebotar en la pala.
+- [x] Al romper un bloque suena `break-sound.mp3` en el momento del impacto, no al terminar la explosión.
+- [x] Al romper un bloque no suena además `ball-bounce.mp3`.
+- [x] No hay sonido al perder la bola por el borde inferior, ni en las pantallas de inicio, Game Over y Victoria.
+- [x] Con la bola sin lanzar no se reproduce ningún sonido.
+- [x] Dos eventos de sonido seguidos (p. ej. pared y bloque en pocos milisegundos) se oyen superpuestos, sin que el primero se corte.
+- [x] El volumen se controla únicamente con `SOUND_VOLUME`.
 - [ ] Si se renombra temporalmente un mp3, el juego sigue funcionando sin romperse (solo falta ese sonido).
-- [ ] No se añaden archivos de código ni dependencias; `package.json` sigue sin existir.
+- [x] No se añaden archivos de código ni dependencias; `package.json` sigue sin existir.
 
 ## Decisiones
 

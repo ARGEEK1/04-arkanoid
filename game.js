@@ -222,6 +222,7 @@ function update(dt) {
     b.alive = false;
     b.explodingT = 0;
     state.score += b.points;
+    playSound('break');
 
     const overlapX = Math.min(ball.x + ball.r - b.x, b.x + b.w - (ball.x - ball.r));
     const overlapY = Math.min(ball.y + ball.r - b.y, b.y + b.h - (ball.y - ball.r));
